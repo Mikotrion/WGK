@@ -1,0 +1,42 @@
+SmolarekM3 — sterowanie i mechanizmy
+
+Mapa: Content/Offcie_prototype. Play uruchamia grę. Kliknij widok gry, aby przejąć sterowanie. WASD — poruszanie, mysz — rozglądanie, Spacja — skok, E — interakcja w pobliżu przycisku lub drzwi, Esc — zakończenie testu.
+
+SAMOCHÓD
+Auto znajduje się w garażu 3, około X=3700, Y=2300. Podejdź do jego prawego, wschodniego boku. Po pierwszym podejściu wyjedzie przez szeroki południowy otwór, skręci w prawo na zachód, zatrzyma się na 2,5 sekundy, następnie cofnie 360 cm i pozostanie na placu. Wyjazd jest około 20% szybszy niż w pierwszej wersji. Cały manewr trwa około 12 sekund. Ponowne podejście nie uruchamia go drugi raz; nowa rozgrywka przywraca początkowe ustawienie.
+
+ALARM
+Czerwony przycisk leży na biurku w budce strażnika, Security Office, około X=-615, Y=970, Z=76,5. Ma 28 cm średnicy, czyli dwa razy więcej niż wcześniej. Szersza strefa interakcji obejmuje przód i tył biurka: można stanąć przed nim i nacisnąć E. Syrena oraz obracająca się czerwona wiązka światła włączają się; kolejne E wyłącza alarm. Głośność syreny zwiększono z 0,25 do 0,35. Lampka alarmowa jest zamontowana przy suficie tej budki. Odejście od biurka nie wyłącza już uruchomionego alarmu.
+
+ZASILANIE LAMP
+Wyłącznik jest na wyróżniającej się niebieskiej szafce z napisem ZASILANIE, przy zachodniej ścianie garażu 4, tego z windą. Przybliżone miejsce: X=564, Y=3700. E wyłącza wszystkie 39 zwykłych lamp i świecące klosze; kolejne E je włącza. Światło słoneczne, niebo i alarm są osobne.
+
+WENTYLATOR
+Wentylator jest przy wschodniej ścianie największego, głównego garażu, około X=1836, Y=2000. Jego strefa uruchamiania obejmuje niemal całe wnętrze garażu: około 20 na 12 metrów. Wejście do tej strefy płynnie rozpędza łopatki, wyjście je wyhamowuje. Nie trzeba naciskać E.
+
+BRAMY
+Dwie bramy otwierają się automatycznie po pierwszym podejściu i pozostają otwarte do końca rozgrywki:
+- główny szeroki wjazd do największego garażu: X=-312, Y=2500;
+- północny wjazd garażu 3: X=3700, Y=1788.
+Każda brama pamięta swój stan niezależnie.
+
+DRZWI
+E otwiera drzwi zawiasowe, ponowne E je zamyka. Duże wejścia Main, wschodnie Garage4 oraz CT Storage mają dwa oddzielne skrzydła obracane w przeciwnych kierunkach. Węższe przejścia, w tym północne wejście Hideout, mają jedno skrzydło. Łącznie jest osiem drzwi: trzy pary dwuskrzydłowe oraz pięć pojedynczych. Nowe drzwi są przy X=-2700, Y=800 (Hideout) oraz X=-1800, Y=3100 (CT Storage). Po zamknięciu podwójne skrzydła stykają się bez środkowej szczeliny i wyglądają jak jedna płyta. Wszystkie drzwi dopasowano do otworów, z minimalnym zakładem 0,2 cm na bokach i u góry, aby usunąć prześwity. Skrzydła są drewniane, otwarcie wynosi 90 stopni, ruch jest zapisany w Sequencerze.
+
+WINDY
+Trzy windy znajdują się w Garage4 (1570,3500), TOffice (3100,-2250) i CopyRoom (-2600,-2600). Przycisk z literą E jest również wewnątrz kabiny, na tylnej barierce, i porusza się z nią. E zmienia kierunek jazdy; kolejne naciśnięcia w czasie ruchu są ignorowane. Zewnętrzne przyciski nadal pozwalają przywołać platformę z obu poziomów.
+Platformy mają materiał podłogi danej strefy: beton w garażu i drewno w biurach. Ich wierzch znajduje się 1,5 cm nad podłożem, aby powierzchnie się nie nakładały.
+Każda winda prowadzi 400 cm wyżej, do osobnego pokoju. Otwarte przejścia w południowych ścianach pokojów mają 180 cm szerokości i 240 cm wysokości. Można przez nie wyjść na istniejący dach na poziomie Z=400, bez skoku.
+
+PODGLĄD BLOCZKÓW I ANIMACJI
+W Content Drawer otwórz Content/Dynamika, następnie dwuklikiem Blueprint i jego EventGraph:
+BP_Drzwi — obsługa E i odtwarzanie sekwencji zawiasów;
+BP_Brama — BeginOverlap gracza, zapamiętanie pierwszego użycia i Timeline;
+BP_Auto — pierwsze podejście i odtworzenie LS_Auto;
+BP_Wentylator — BeginOverlap/EndOverlap, FInterp To, obracanie wirnika;
+BP_Alarm — E, syrena i obrót czerwonego światła;
+BP_Zasilanie — zbieranie lamp na BeginPlay, E i pętla zmieniająca widoczność;
+BP_Winda — E i Timeline poruszający kabiną. Construction Script przypisuje materiał platformy.
+
+Content/Dynamika/Sekwencje zawiera LS_Auto i LS_Drzwi01–LS_Drzwi08. Dwuklik otwiera Sequencer. Drzwi dwuskrzydłowe mają osobne ścieżki obrotu lewego i prawego zawiasu. LS_Drzwi07 dotyczy Hideout, a LS_Drzwi08 — CT Storage.
+Cała rozgrywka korzysta z zapisanych Blueprintów, komponentów i sekwencji. Sześć rodzajów mechanizmów to drzwi, bramy, samochód, wentylator, alarm i zasilanie lamp. Windy są dodatkiem do tej szóstki.
