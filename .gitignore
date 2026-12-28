@@ -27,6 +27,13 @@ SmolarekM3/DerivedDataCache/
 SmolarekM3/Intermediate/
 SmolarekM3/Saved/
 
+
+SmolarekM4i5/Binaries/
+SmolarekM4i5/Build/
+SmolarekM4i5/DerivedDataCache/
+SmolarekM4i5/Intermediate/
+SmolarekM4i5/Saved/
+
 # Visual Studio files
 .vs/
 *.sln

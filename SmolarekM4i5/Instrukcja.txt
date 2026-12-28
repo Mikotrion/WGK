@@ -1,0 +1,178 @@
+﻿ASTRO SKOK    /    SmolarekM4i5    /    Unreal Engine 5.8
+Zadanie 4 — gra zręcznościowa    •    Zadanie 5 — menu i HUD
+
+URUCHOMIENIE
+Otwórz SmolarekM4i5.uproject, poczekaj na załadowanie mapy Orbita i kliknij
+Play (Alt+P). W menu wybierz START. Jeśli klawiatura nie reaguje, kliknij raz
+w widok gry. Plansza ma proporcje 16:9. W oknie o innych proporcjach mogą
+pojawić się czarne pasy.
+
+STEROWANIE
+↑ / ↓       Wybierz pozycję w menu. Enter zatwierdza wybór.
+Mysz        Najedź na przycisk i kliknij lewym przyciskiem myszy.
+← / →       Przesuń statek o jeden tor w lewo lub w prawo.
+Spacja      Przeskocz małą złotą asteroidę. Możesz ją też ominąć.
+            Dużą czerwoną asteroidę zawsze trzeba ominąć.
+P           Zatrzymaj lot lub go wznów. Możesz też kliknąć PAUZA na planszy.
+Backspace   Podczas lotu włącza lub wyłącza pauzę. Z tabeli wyników
+            i z ekranu GAME OVER wraca do menu głównego.
+R           Po GAME OVER rozpocznij nową rundę od razu.
+Esc         W edytorze kończy próbę. W osobno uruchomionej grze działa
+            tak jak Backspace.
+
+PIERWSZY LOT
+Spróbuj przelecieć jak najdalej. Zostań na środku i naciśnij spację chwilę
+przed pierwszą złotą asteroidą na tym torze. Po lądowaniu zmień tor, żeby
+ominąć nadlatującą dużą asteroidę.
+
+HUD (Head-Up Display) to informacje, które widzisz na ekranie w trakcie gry.
+Tu odczytasz prędkość w km/h, dystans w metrach, rekord z poprzednich lotów
+i stan skoku. Licznik SKOKI zlicza przeskoczone asteroidy. Skok na pustym
+torze nie zwiększa tego licznika.
+
+W pauzie widać zatrzymaną planszę. WZNÓW pozwala kontynuować lot od tego
+samego miejsca. MENU GŁÓWNE przerywa rundę bez zapisu. Aby zakończyć grę,
+w menu głównym wybierz WYJŚCIE.
+
+Po zderzeniu zobaczysz GAME OVER i wynik lotu. Wybierz JESZCZE RAZ albo
+MENU GŁÓWNE → TABLICA WYNIKÓW. Tabela przechowuje na tym komputerze pięć
+najlepszych ukończonych lotów. Wygrywa większy dystans w pełnych metrach.
+Przy remisie decyduje liczba udanych skoków.
+
+GDZIE ZNALEŹĆ BLOCZKI
+Otwórz Content Drawer (Ctrl+Spacja). W Content → Gra znajdziesz mechanikę
+zadania 4, a w Content → UI interfejs zadania 5. Kliknij dwukrotnie Blueprint
+i w panelu My Blueprint po lewej wybierz EventGraph. Jeśli widzisz tylko
+ustawienia, wybierz Open Full Blueprint Editor. Klawisz Home pokazuje cały
+graf. Kółko myszy zmienia przybliżenie, a przeciąganie prawym przyciskiem
+przesuwa widok. Dwukrotnie kliknij nazwę funkcji w sekcji Functions, żeby
+zobaczyć jej bloczki.
+
+ZADANIE 5    /    MENU, HUD I WYNIKI
+
+1. Od czego zacząć  /  Content → UI → BP_HUD
+W EventGraph zacznij od Event BeginPlay → NaPoczatku. Funkcja znajduje
+aktorów Gra i Statek, włącza obsługę myszy oraz wczytuje wyniki. Następnie
+UstawEkran wybiera ekran i zeruje zaznaczenie przycisku.
+
+Event Receive Draw HUD wywołuje ObliczSkale, żeby dopasować obraz i pola
+myszy do wymiarów okna. Wartość zmiennej Ekran określa, którą funkcję wywołać.
+    0    MenuGlowne       Start, tablica wyników i wyjście.
+    1    TablicaWynikow    Pięć miejsc i przycisk powrotu.
+    2    PanelLotu         Rekord, stan skoku i przycisk pauzy.
+    3    PanelPauzy        Przyciemniona plansza i dwie opcje u góry.
+    4    KoniecLotu        Wynik rundy i możliwość kolejnej próby.
+
+W PanelLotu znajdź Branch sprawdzający WTrakcieSkoku statku. W zależności
+od tej wartości Draw Texture pokazuje jeden z dwóch obrazków. To prosty
+przykład, jak stan gracza zmienia HUD.
+
+2. Przyciski i pauza  /  BP_HUD
+PrzesunWybor zmienia zmienną Wybor po naciśnięciu ↑ lub ↓. Przycisk wybiera
+z tekstury T_Przyciski zwykły albo podświetlony obrazek. PoleMyszy za pomocą
+Add Hit Box tworzy nad nim obszar, który reaguje na mysz. Po kliknięciu
+lub naciśnięciu Enter funkcja Zatwierdz wykonuje wybraną akcję.
+
+Naciśnięcie P uruchamia funkcję Pauza. Przełącza ona Ekran między 2 i 3.
+W UstawEkran bloczek Set Game Paused zatrzymuje grę w menu, w tabeli
+i podczas pauzy. Zaznacz zdarzenie klawisza P w EventGraph i sprawdź opcję
+Execute when Paused w Details. To dzięki niej P działa także po zatrzymaniu gry.
+
+3. Zapis wyniku  /  BP_HUD oraz BP_Wyniki
+Gdy Ekran ma wartość 2 i Gra zgłosi Koniec, Event Tick uruchamia ZapiszLot
+i przełącza ekran na 4. Dzięki zmianie ekranu wynik trafia do tabeli tylko raz.
+BP_Wyniki jest obiektem SaveGame z pięcioma polami od Lot1 do Lot5.
+
+ZapiszLot mnoży dystans w pełnych metrach przez 1000 i dodaje liczbę skoków
+ograniczoną do 999. Na przykład 42 m i 3 skoki dają 42003. Na każdym miejscu
+Max zostawia większy wynik, a Min przekazuje mniejszy do następnego miejsca.
+Save Game to Slot zapisuje tabelę pod nazwą AstroSkok. WczytajWyniki przy
+następnym uruchomieniu odczytuje ją przez Load Game from Slot. Jeśli zapisu
+jeszcze nie ma, Create Save Game Object tworzy pustą tabelę.
+W edytorze plik z wynikami znajdziesz w Saved/SaveGames/AstroSkok.sav.
+
+4. Jak mapa wybiera HUD  /  Orbita i BP_Tryb
+Na mapie Orbita otwórz Window → World Settings. W sekcji Game Mode pole
+GameMode Override wskazuje BP_Tryb. Otwórz Content → UI → BP_Tryb i sprawdź
+w Class Defaults, że HUD Class wskazuje BP_HUD.
+
+ZADANIE 4    /    KAMERA I MECHANIKA
+
+1. Widok gracza  /  Orbita → Open Level Blueprint
+Na pasku głównym edytora mapy kliknij ikonę Blueprints obok przycisku dodawania
+obiektów. Wybierz Open Level Blueprint. Zdarzenie Event BeginPlay uruchamia
+Get Actor of Class (CameraActor), potem Set View Target with Blend.
+Get Player Controller wskazuje gracza 0. Blend Time = 0 oznacza natychmiastowe
+przełączenie. Na mapie jest jeden ustawiony ręcznie aktor CameraActor.
+
+W Outlinerze wybierz Kamera. W Details znajdziesz Projection Mode = Orthographic,
+Ortho Width = 3200, położenie (0, 0, 2400) oraz Pitch = −90°. Kamera patrzy
+pionowo w dół i pozostaje na miejscu. Dzięki temu trójwymiarowe modele
+widać jak na płaskiej planszy. Projekt powstał od pustej mapy, bez szablonu Top Down.
+
+2. Klawisze  /  Content → Input
+Otwórz IMC_Default, rozwiń IA_Ruch i pozycję Left. Modyfikator Negate zmienia
+wartość lewej strzałki na −1, prawa daje +1. Akcja ma typ Axis1D, bo do zmiany
+toru wystarcza jedna oś. Wyzwalacz Pressed reaguje raz na naciśnięcie.
+W Input → Actions są też IA_Skok i IA_Restart typu Boolean.
+W BP_Statek zdarzenie BeginPlay dodaje IMC_Default przez Add Mapping Context
+do Enhanced Input Local Player Subsystem. W Outlinerze aktor Statek ma
+Auto Possess Player ustawione na Player 0.
+
+3. Ruch i skok  /  Gra → BP_Statek
+IA_Ruch zmienia liczbę Tor. Clamp ogranicza ją do −2, −1, 0, 1, 2.
+Event Tick wyznacza docelowe Y jako Tor × 290 cm. FInterp To Constant
+przybliża pozycję do celu o maksymalnie 2250 cm/s. Add Actor World Offset
+dostaje różnicę między nowym Y a aktualnym Y aktora. Statek przesuwa się
+płynnie, a kamera obejmuje wszystkie tory.
+
+IA_Skok uruchamia Timeline na 0,78 s. Czas podzielony przez długość animacji
+daje postęp od 0 do 1. Sin(postęp × π) opisuje wznoszenie i lądowanie.
+Kadłub unosi się i powiększa względem cienia. W środkowej części skoku
+NadSkala przyjmuje wartość True. WTrakcieSkoku blokuje drugi skok w powietrzu.
+IA_Restart sprawdza Koniec. Po przegranej Open Level wczytuje ponownie Orbitę.
+Opcja Lot=1 pozwala funkcji NaPoczatku w BP_HUD od razu rozpocząć lot.
+
+4. Kolizje  /  Gra → BP_Asteroida
+Otwórz Viewport i wybierz komponent Kolizja (Box Collision). W Construction
+Script zmienna Wielka wybiera model i rozmiar strefy trafienia. Obracają się
+modele. Prostokątna strefa trafienia zachowuje orientację względem torów.
+Add Actor World Offset z włączonym Sweep sprawdza ruch pomiędzy klatkami.
+Przy starcie Add Tick Prerequisite Actor wskazuje obiekt Gra. Dzięki temu
+w każdej klatce licznik aktualizuje się przed przesunięciem asteroid.
+
+W EventGraph znajdź On Component Begin Overlap (Kolizja). Gdy drugi obiekt
+to Statek, gra sprawdza, czy asteroida jest mała i czy NadSkala jest aktywne.
+Jeśli oba warunki są spełnione, dodaje jeden udany skok. Minieta chroni przed
+ponownym naliczeniem tej samej asteroidy. W pozostałych przypadkach zderzenie
+ustawia Koniec. Sam skok porusza kadłubem, a o zaliczeniu decyduje ta reguła.
+
+Za dolną krawędzią planszy asteroida wraca nad planszę, losuje tor z zakresu
+MinTor–MaxTor i zeruje Minieta. Siedem obiektów wystarcza na całą rozgrywkę.
+
+5. Wynik i tempo  /  Gra → BP_Gra
+Każda sekunda lotu dodaje 1 km/h do prędkości początkowej 20 km/h.
+Po 40 sekundach prędkość wynosi 60 km/h i dalej pozostaje stała.
+Dzielenie przez 3,6 daje m/s. Średnia prędkość z początku i końca klatki
+pomnożona przez Delta Seconds daje przyrost dystansu w metrach.
+W Outlinerze wybierz Gra i w Details rozwiń Ustawienia, aby zmienić parametry.
+Koniec zatrzymuje ruch i naliczanie wyniku. Gra odtwarza dźwięk zderzenia,
+a BP_HUD pokazuje ekran GAME OVER.
+
+POWIĄZANIE Z NAGRANIAMI Z ZADANIA 4
+Część 1, ok. 25:40 i 31:00    IMC_Default, Negate i zdarzenie IA_Ruch.
+Część 2, ok. 01:00 i 30:35    Add Actor World Offset oraz Sweep.
+Część 2, ok. 25:15–26:50      CameraActor i Level Blueprint.
+Część 3, ok. 41:00 i 46:50    Pawn, ruch swobodny i kamera na Spring Arm.
+W Astro Skoku sprawdza się stały kadr z części 2. Sterowany Pawn przemieszcza
+się między pięcioma ustalonymi torami. Skok i dwa rodzaje przeszkód są
+elementami zaprojektowanymi dla tej gry.
+
+ZASOBY
+Gra — trzy Blueprinty mechaniki. Input — akcje i przypisania klawiszy.
+Modele — statek oraz asteroidy. Grafika — tło, cień i materiały modeli.
+UI — BP_HUD, BP_Tryb, BP_Wyniki i grafiki interfejsu.
+Dzwieki — sygnały towarzyszące rozgrywce.
+Logika gry działa w Blueprintach. Przy przygotowaniu projektu wykorzystano
+automatyzację edytora. Gra nie wymaga dodatkowych skryptów.
+
